@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TW — マニュアル</title>
+<style>
+  :root{
+    --bg:#f3efe7; --paper:#fffdf9; --ink:#23201c; --soft:#5f5a52;
+    --muted:#8c857a; --line:#e5ded2; --accent:#0f6f66; --accent-d:#0b5a53;
+    --accent-l:#e6f2ef; --en:#1f4e6b; --gold:#b7791f; --red:#b42318;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.9;font-size:15px;
+       font-family:"Yu Gothic","YuGothic","Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+  main{max-width:960px;margin:0 auto;background:var(--paper);padding:46px 56px 70px;
+       box-shadow:0 2px 28px rgba(35,32,28,.10)}
+  h1{font-size:30px;margin:0 0 4px;letter-spacing:.02em}
+  .sub{color:var(--soft);margin:0 0 26px}
+  .version{display:inline-block;background:var(--accent-l);color:var(--accent);
+           border-radius:999px;padding:2px 12px;font-size:12px;margin-bottom:18px}
+  h2{font-size:20px;margin:40px 0 10px;padding:7px 12px;border-left:5px solid var(--accent);
+     background:#f7f3ea}
+  h3{font-size:16px;margin:24px 0 6px;color:var(--accent-d)}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 1.5em;padding:0}
+  li{margin:4px 0}
+  code{background:#f3eee5;border:1px solid var(--line);border-radius:4px;
+       padding:1px 5px;font-family:Consolas,monospace;font-size:.92em}
+  pre{background:#20242a;color:#eef2f6;padding:14px 16px;border-radius:8px;
+      overflow:auto;font-size:13px;line-height:1.65}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+  th{background:#f7f3ea;text-align:left;color:var(--soft)}
+  .note{background:#fff8e6;border-left:4px solid var(--gold);padding:10px 14px;margin:14px 0}
+  .ok{background:#eaf5ef;border-left:4px solid var(--accent);padding:10px 14px;margin:14px 0}
+  .warn{background:#fdecea;border-left:4px solid var(--red);padding:10px 14px;margin:14px 0}
+  .toc{columns:2;column-gap:36px;background:#faf6ee;border:1px solid var(--line);
+       padding:14px 20px;border-radius:8px}
+  .toc a{color:var(--accent);text-decoration:none}
+  figure{margin:18px 0 8px}
+  figure img{width:100%;border:1px solid var(--line);border-radius:8px;
+             box-shadow:0 4px 18px rgba(35,32,28,.10)}
+  figcaption{color:var(--muted);font-size:12px;margin-top:6px;text-align:center}
+  .small{color:var(--muted);font-size:12px}
+  .kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;
+       border-radius:4px;padding:0 5px;background:#faf6ee;font-size:.9em}
+  @media print{body{background:#fff}main{box-shadow:none;padding:0;max-width:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>TW</h1>
+<p class="sub">原文のすぐ下に訳文を置く対訳リーダー / EPUB の図版つき読書 / 用語チェック</p>
+<span class="version">Version 3.7 / 2026-11-29</span>
+
+<figure>
+  <img src="画面例.png" alt="TWの画面例">
+  <figcaption>画面例：1枚のA4ページに「原文のすぐ下に訳文」が並びます。</figcaption>
+</figure>
+
+<div class="toc">
+  <a href="#c1">1. 2文2行とは</a><br>
+  <a href="#c2">2. 動作環境と起動</a><br>
+  <a href="#c3">3. 画面構成</a><br>
+  <a href="#c4">4. 基本操作</a><br>
+  <a href="#c5">5. 翻訳エンジン</a><br>
+  <a href="#c6">6. 音声読み上げ（原文・訳文）</a><br>
+  <a href="#c7">7. 用語集（Rust Belt）</a><br>
+  <a href="#c8">8. 表示モードと編集</a><br>
+  <a href="#c9">9. Word・PDF・印刷</a><br>
+  <a href="#c10">10. 図版ノート</a><br>
+  <a href="#c11">11. 自分の本・リンク</a><br>
+  <a href="#c12">12. データとプライバシー</a><br>
+  <a href="#c13">13. トラブルシューティング</a><br>
+  <a href="#c14">14. 電子書籍（EPUB / PDF / Word）</a><br>
+  <a href="#c15">15. Google 翻訳風の機能</a><br>
+  <a href="#c16">16. 既知の制限・次期</a><br>
+  <a href="#c17">17. 付録</a><br>
+</div>
+
+<h2 id="c1">1. 2文2行とは</h2>
+<p>1つの文のすぐ下に、その訳文を置く表示形式です。Google 翻訳の「左に原文・右に訳文」では、
+用語を確認するたびに目線が左右に往復します。上下に並べれば、原文と訳文の対応が一目で分かります。</p>
+<pre>円を直径で2つに分けると、それぞれの形は半円になります。
+When a circle is divided into two by its diameter, each shape becomes a semicircle.
+
+アメリカのラストベルトは製造業の衰退を象徴しています。
+The Rust Belt in the United States symbolizes the decline of manufacturing.</pre>
+<p>長い文は A4 の幅で折り返しますが、訳文は必ずその原文の直下に置かれます。
+日→英のときは「日本語 → 英語」、英→日のときは「英語 → 日本語」の順で並びます。</p>
+
+<h2 id="c2">2. 動作環境と起動</h2>
+<table>
+  <tr><th>項目</th><th>内容</th></tr>
+  <tr><td>OS</td><td>Windows 10 / 11（64bit）</td></tr>
+  <tr><td>メモリ</td><td>4GB 以上</td></tr>
+  <tr><td>ネット</td><td>Google 翻訳は必要 / オフライン版の M2M100 は不要</td></tr>
+  <tr><td>電子書籍</td><td>EPUB / PDF（文字入り）/ Word（.docx、本文 + インライン画像）/ テキスト</td></tr>
+  <tr><td>Python</td><td>不要（exe に同梱）</td></tr>
+</table>
+<ol>
+  <li>フォルダ内の <code>TW.exe</code> をダブルクリック。</li>
+  <li>SmartScreen が出たら「詳細情報」→「実行」。</li>
+  <li>あとは原文を貼り付けて「▶ 変換して2文2行に」を押すだけです。</li>
+</ol>
+<p>軽量版は exe 単体で動きます。オフライン版は <code>models\m2m100-418m-int8\</code> も必要です。Google 翻訳を使う場合はインターネット接続が必要ですが、オフライン M2M100 はネットなしで動きます。</p>
+
+<h3>他の PC へ移すとき</h3>
+<ul>
+  <li>軽量版は exe と説明書（<code>使用手順.txt</code> / <code>マニュアル.html</code>）をコピー。</li>
+  <li>オフライン版は exe・説明書・<code>models\</code> フォルダをフォルダごとコピー。</li>
+  <li><code>C:\Program Files</code> やネットワークドライブは避け、書き込みできる短いパスに置く。</li>
+  <li>初回は SmartScreen / ウイルス対策の確認が出ることがあります。</li>
+  <li>日本語フォントがない Windows では日本語が崩れることがあります（Windows の「日本語追加」で解決）。</li>
+  <li>ARM64 Windows は x64 エミュレーションで動きますが、遅くなります。</li>
+  <li>Google 翻訳ができないときは、その PC がインターネットにつながっているか確認してください。オフライン版なら設定で「オフライン M2M100」を選べます。</li>
+</ul>
+
+<h2 id="c3">3. 画面構成</h2>
+<table>
+  <tr><th>場所</th><th>役割</th></tr>
+  <tr><td>上部（1段目）</td><td>タイトル、翻訳エンジン表示（● 内蔵 Google 翻訳 / ● オフライン M2M100）</td></tr>
+  <tr><td>上部（2段目）</td><td>原文の言語 / 訳文の言語、設定、用語集、本、図版ノート、リアルタイム</td></tr>
+  <tr><td>ツールバー</td><td>▶ 変換して2文2行に / 原文に戻る / あ ひらがな ｜ 開く / 保存 / 電子書籍 / 画像 ▾ / サンプル / クリア ｜ 両方・原文・訳文 / 編集 ｜ 印刷 / PDF / Word / コピー</td></tr>
+  <tr><td>ページ</td><td>ウィンドウいっぱいに広がる白い紙に、原文と2文2行を表示（原文=淡い青 / 訳文=淡い赤）。Word・PDF・印刷は A4 縦。</td></tr>
+  <tr><td>下のバー</td><td>進捗、状態、用語チェック、読み上げ状態、推奨サイズ、ページ数</td></tr>
+</table>
+<div class="note">ページはウィンドウの大きさに合わせて広がります（大きい画面ほど文字も少し大きくなります）。
+下のバーに現在の文字サイズと「約何字 × 何行」の目安が出ます。設定で文字サイズを変えると再計算されます。
+Word・PDF・印刷は A4 縦で出力されます。</div>
+
+<h2 id="c4">4. 基本操作</h2>
+<ol>
+  <li>A4 ページに原文を貼り付ける（<span class="kbd">Ctrl</span>+<span class="kbd">V</span>）。</li>
+  <li><b>▶ 変換して2文2行に</b>（<span class="kbd">Ctrl</span>+<span class="kbd">Enter</span>）を押す。</li>
+  <li>同じページに「原文 → 訳文」が並ぶ。進捗と所要時間が下に出る。</li>
+  <li>表示モードを切り替える。Word / PDF / 印刷。</li>
+</ol>
+<p>翻訳中はボタンが <b>■ 中止</b> に変わります。押すと途中で止められます。
+「サンプル」を押すと、半円・直径・ラストベルト・大谷翔平を含む例文が入ります。</p>
+<p><b>「開く」</b>はテキスト（.txt / .md）だけでなく、<b>PDF（文字入り）</b>と
+<b>Word（.docx）</b>の本文も原文欄に取り込めます。スキャン PDF と旧 .doc は未対応です。
+<b>TW 対訳ファイル（.tw.json）</b>を選ぶと、保存した 2文2行ページを
+<b>翻訳し直さずにそのまま</b>開きます（クリック読み上げもすぐ使えます）。</p>
+<p><b>「あ ひらがな」</b>を押すと、原文の漢字・カタカナをひらがなに変換します。
+原文入力中は原文を置き換え、2文2行表示中は原文だけを変換して訳文はそのまま残します。</p>
+<p><b>「保存」</b>（<span class="kbd">Ctrl</span>+<span class="kbd">S</span>）は、今の 2文2行ページを
+<b>TW 対訳ファイル（.tw.json）</b>として保存します。<kbd>Ctrl</kbd>+<kbd>O</kbd> で開けます。</p>
+<div class="ok">方向は自動判定です。日本語（かな・漢字）なら 日→英、英語なら 英→日。
+混在文で誤判定するときは、上部の「自動判定」を「日 → 英」「英 → 日」に切り替えてください。</div>
+
+<h2 id="c5">5. 翻訳エンジン（Google / オフライン M2M100）</h2>
+<p><b>設定 → 翻訳エンジン</b> で、次の3つから選べます。既定は「自動」です。</p>
+<table>
+  <tr><th>エンジン</th><th>長所</th><th>注意</th></tr>
+  <tr><td><b>自動</b>（既定）</td><td>起動時にネット接続を確認。オンラインなら Google、オフラインなら M2M100。Google に接続できない場合は変換時に自動で M2M100 へ切替。</td>
+      <td>起動時に1〜2秒の接続確認。自動切替はオフライン版のみ。</td></tr>
+  <tr><td><b>内蔵 Google 翻訳</b></td><td>設定不要。用語集トークンで固有名詞を保護。</td>
+      <td>ネット接続が必要。文章は Google に送信。</td></tr>
+  <tr><td><b>オフライン M2M100</b></td><td>ネット不要。文章は外部送信されない。用語集トークン対応。</td>
+      <td>モデル約500MB。品質は Google より低い。初回読み込みに数秒。</td></tr>
+  <tr><td>Google Cloud Translation v2（任意）</td><td>公式 API。大量処理向け。</td>
+      <td>環境変数 <code>GOOGLE_TRANSLATE_API_KEY</code> を設定した場合のみ使用。</td></tr>
+</table>
+<p><b>設定 → 翻訳エンジン</b> に現在のエンジンが表示されます。「接続 / 翻訳テスト」で疎通確認できます。</p>
+<ul>
+  <li><b>速さ</b>：1ページ（数十文）でおよそ 1〜3 秒。同じ文はキャッシュされ、2回目以降は瞬時。</li>
+  <li><b>混雑時</b>：Google 側が混雑していると自動で待って再試行します（最大3回）。</li>
+  <li><b>オフライン</b>：オフライン版は M2M100 で翻訳できます。軽量版はモデルがないため Google のみです。</li>
+  <li><b>接続エラー時</b>：自動モードで「Google 翻訳に接続できません」が出ても、オフライン版なら M2M100 に自動で切り替わります。</li>
+</ul>
+<div class="note">上部の「●」の色で状態が分かります。緑＝Google、青＝オフライン M2M100、赤＝要確認。</div>
+
+<h2 id="c6">6. 音声読み上げ（原文・訳文）</h2>
+<ul>
+  <li><b>原文（上の行）をクリック</b> → 日本語のまま読み上げます。</li>
+  <li><b>訳文（下の行）をクリック</b> → その言語で読み上げます。</li>
+  <li>もう一度同じ行をクリックするか、右下の「■ 停止」で止まります。</li>
+  <li>原文行の下線語（用語・本）は通常クリックで開きます。読み上げたいときは行の下線の無い部分をクリックしてください。</li>
+  <li>訳文行の下線語を開くときは <span class="kbd">Ctrl</span>+クリック。</li>
+</ul>
+<p>読み上げの優先順位:</p>
+<ol>
+  <li>Windows にその言語の音声（SAPI）があれば<b>オフライン</b>で読み上げ。</li>
+  <li>無い場合だけ<b>オンライン音声（Google）</b>にフォールバック。</li>
+</ol>
+<div class="note">日本語音声が入っていない Windows では、オンライン許可（設定 →「音声読み上げ」）を ON にしてください。
+完全オフラインにしたい場合はオンラインを OFF にし、Windows の音声パックを追加します。</div>
+<h3>上級者向け: Google Cloud Translation の API キー</h3>
+<p>環境変数 <code>GOOGLE_TRANSLATE_API_KEY</code> を設定すると、公式 API（v2）を使います。
+その場合は Google Cloud で Translation API の有効化と課金設定が必要です（通常は不要）。</p>
+
+<h2 id="c7">7. 用語集（Rust Belt 型の誤訳を防ぐ）</h2>
+<p>「用語集」ボタンで、<b>原語 → 指定訳語</b> を登録します。翻訳前に原語をトークンに置き換え、
+翻訳後に指定訳語へ戻します。さらに「既知の誤訳」を登録すると、その表現も自動で矯正します。</p>
+<table>
+  <tr><th>原語</th><th>指定訳語</th><th>既知の誤訳</th></tr>
+  <tr><td>ラストベルト</td><td>Rust Belt</td><td>Last Belt, last belt</td></tr>
+  <tr><td>半円</td><td>semicircle</td><td>half circle</td></tr>
+  <tr><td>円</td><td>circle</td><td>yen</td></tr>
+  <tr><td>大谷翔平</td><td>Shohei Ohtani</td><td>Ohtani Shohei</td></tr>
+</table>
+<p>用語集の画面では、原語・指定訳語・方向（ja-en / en-ja / both）・大小文字・既知の誤訳・メモを編集できます。
+「追加」「更新」「削除」のあと「保存」を押してください。</p>
+<div class="ok">内蔵 Google 翻訳は<b>トークン保護</b>で固有名詞を守ります。
+複数形（semicircles）や所有格（Rust Belt's）も検出します。</div>
+<p>翻訳後に「用語チェック」ボタンが出たら、原文に用語があるのに訳文に指定訳語が無かった文です。
+用語集を直して再変換してください。用語集を変更すると、関連するキャッシュは自動で無効になります。</p>
+
+<h2 id="c8">8. 表示モードと編集</h2>
+<ul>
+  <li><b>日英</b>：原文と訳文の2行。</li>
+  <li><b>日本語</b>：日本語の行だけ。</li>
+  <li><b>English</b>：英語の行だけ。</li>
+</ul>
+<p><b>編集</b>を押すと「✓ 編集」になり、ページ上の訳文を直接直せます。
+モード切替・Word/PDF出力・編集終了時に反映されます。
+行の改行は消えないように保護しています。編集中は <span class="kbd">Ctrl</span>+クリックでリンクを開きます。</p>
+<h3>選択・コピー・貼り付け</h3>
+<ul>
+  <li>ドラッグで文字を選択 → <span class="kbd">Ctrl</span>+<span class="kbd">C</span>（コピー）/
+      <span class="kbd">Ctrl</span>+<span class="kbd">X</span>（切り取り）/
+      <span class="kbd">Ctrl</span>+<span class="kbd">V</span>（貼り付け）/
+      <span class="kbd">Ctrl</span>+<span class="kbd">A</span>（全選択）。</li>
+  <li>ダブルクリックで単語、トリプルクリックで 1 行（=1 文）を選択できます。</li>
+  <li>右クリック →「この文の原文をコピー」「この文の訳文をコピー」
+      「原文＋訳文をコピー」。選択不要で、その文だけコピーできます。
+      <b>コピー・選択は「編集」にチェックしたときだけ</b>使えます。
+      読み取り専用では、左ドラッグ・ダブル/トリプルクリックでも選択できません。</li>
+  <li>右クリックメニューからも「切り取り / 貼り付け / すべて選択」が使えます。</li>
+  <li>ツールバーの「コピー」は、選択があればその範囲、無ければページ全体をコピーします。</li>
+  <li>「コピー ▾」メニューから、選択範囲 / この文の原文 / 訳文 / 原文＋訳文 /
+      ページ全体を選んでコピーできます。</li>
+  <li>選択中は<b>緑</b>、コピー直後は<b>濃い緑</b>で約 2.5 秒表示され、
+      状態バーに文字数が出ます。</li>
+  <li>貼り付け時の改行は空白に変換されます（2文2行の行構造を守るため）。</li>
+</ul>
+
+<h2 id="c9">9. Word・PDF・印刷</h2>
+<h3>Word（.docx）出力</h3>
+<p><b>Word</b>：今の表示モードのまま A4 縦の Word 文書（.docx）を作ります。
+原文=淡い青 / 訳文=淡い赤で、Word 上でそのまま編集・コピー・印刷できます。
+電子書籍の図版も本文の順番どおりに挿入されます。ヘッダー（タイトル・日付）と
+フッター（ページ番号）付きです。</p>
+<div class="note">Word 出力に図版ノートは含まれません（図版ノートは PDF 出力時のみ）。
+Word は Microsoft Word 2010 以降 / Microsoft 365 で開けます。LibreOffice でも開けます。</div>
+<h3>PDF / 印刷</h3>
+<p><b>PDF</b>：今の表示モードのまま A4 縦 PDF を作ります。ヘッダー（タイトル・日付）と
+フッター（モード・ページ番号）付き。日本語フォントは埋め込みます。
+当アプリの PDF は文字情報を持つため、コピー＆ペーストできます。
+Adobe Acrobat は必要ありません（Windows の既定の PDF アプリで開けます）。</p>
+<p><b>印刷</b>：一時 PDF を作り、Windows の既定 PDF アプリに印刷を依頼します。
+アプリによっては印刷ダイアログが開きます。開かない場合は PDF を開いて
+<span class="kbd">Ctrl</span>+<span class="kbd">P</span>。</p>
+<div class="note">「図版ノート」タブの「PDF に含める」が ON で、画像か手書きがある場合、
+最終ページにノートが追加されます。長い文は自動でページ分割されます。
+スキャンした PDF は画像のため、そのままではコピーできません。</div>
+
+<h2 id="c10">10. 図版ノート</h2>
+<p>上部の「図版ノート」ボタンで、図面・写真の上に手書きできる A4 のノートが別ウィンドウで開きます。</p>
+<ul>
+  <li><b>画像を読み込む</b>：PNG / JPG / WEBP / BMP。A4 に収まるよう自動縮小。</li>
+  <li><b>画像を外す</b>：画像だけ外す（手書きは残る）。</li>
+  <li><b>赤ペン / 青ペン / 消しゴム</b>：マウス・タッチペンで書き込み。太さスライダー。</li>
+  <li><b>元に戻す</b>：直前の操作に戻る（最大30操作）。</li>
+  <li><b>全消去</b>：手書きだけ消す（画像は残る）。</li>
+  <li><b>PNG 保存</b>：画像 + 手書きを1枚の PNG に。</li>
+  <li><b>PDF に含める</b>：ON なら PDF の最終ページにノートを追加。</li>
+</ul>
+<p>座標は A4 論理座標（794×1123）で保持しているため、画面・PNG・PDF で同じ位置に描かれます。</p>
+
+<h2 id="c11">11. 自分の本・リンク</h2>
+<p>「本」ボタンで内部ページを開きます。プレビュー中の下線付き語（半円、Rust Belt など）を
+クリックすると、そのページが開きます。ページが無い語は Google 検索へ。</p>
+<p>本は <code>book.json</code> で定義します。<b>本を読み込む (JSON)</b> から差し替え可能です。</p>
+<pre>{
+  "title": "私の本",
+  "pages": [
+    { "id": "semicircle", "title": "半円",
+      "keywords": ["半円", "semicircle"],
+      "body": "円を直径で2つに分けたときの、それぞれの形。",
+      "related": ["circle", "diameter"] }
+  ]
+}</pre>
+<p>同梱のサンプルには、半円・直径・円・ラストベルト・大谷翔平・GIGAスクール構想・
+リベラルアーツ・2文2行のページが入っています。</p>
+
+<h2 id="c12">12. データとプライバシー</h2>
+<table>
+  <tr><th>ファイル</th><th>内容</th></tr>
+  <tr><td><code>config.local.json</code></td><td>文字サイズ、フォント、キャッシュ、音声読み上げの設定。</td></tr>
+  <tr><td><code>glossary.json</code></td><td>用語集。</td></tr>
+  <tr><td><code>book.json</code></td><td>自分の本。</td></tr>
+  <tr><td><code>library.json</code></td><td>履歴・お気に入り。</td></tr>
+  <tr><td><code>cache\</code></td><td>翻訳キャッシュ。削除しても再翻訳されるだけ。</td></tr>
+  <tr><td><code>logs\</code></td><td>起動ログ、smoke_ok.txt、engine_smoke.txt。</td></tr>
+</table>
+<p>Google 翻訳を使うと、原文は Google に送信されます。社外秘の文章ではご注意ください。
+オフライン M2M100 は PC 内だけで処理し、原文を外部に送信しません。
+用語集・本・訳文キャッシュは PC 内（同じフォルダ）にのみ保存されます。</p>
+
+<h2 id="c13">13. トラブルシューティング</h2>
+<table>
+  <tr><th>症状</th><th>対処</th></tr>
+  <tr><td>翻訳できない／「接続できません」</td><td>インターネット接続を確認。社内ネットワークの制限（プロキシ）も確認。オフライン版なら設定で「オフライン M2M100」を選ぶ。</td></tr>
+  <tr><td>429（混雑）</td><td>少し待って再度「変換」。自動再試行でも失敗する場合に表示されます。</td></tr>
+  <tr><td>翻訳が空になる</td><td>原文が空、または記号だけになっていないか確認。</td></tr>
+  <tr><td>読み上げで「音声が入っていません」</td><td>設定 →「オンライン音声を使う」を ON。または Windows の音声パックを追加。</td></tr>
+  <tr><td>電子書籍が読めない</td><td>EPUB / PDF（文字入り）/ Word（.docx）か確認。スキャン本・DRM 付き・旧 .doc は未対応です。</td></tr>
+  <tr><td>PDF の日本語が変</td><td>Windows 標準の Yu Gothic（代替: MS Gothic）を使用。別 PC でも埋め込みで表示されます。</td></tr>
+  <tr><td>行が結合された</td><td>編集モードでは改行削除をガードしています。貼り付けは改行を空白に変換します。</td></tr>
+  <tr><td>起動しない</td><td><code>logs\smoke_error.txt</code> を確認。Python のインストールは不要です（exe 同梱）。</td></tr>
+</table>
+
+<h2 id="c14">14. 電子書籍（EPUB / PDF / Word / テキスト）</h2>
+<p>ツールバーの「電子書籍」から本を選ぶと、本文を 2文2行に翻訳し、
+本に載っている順番のまま図版を差し込んで表示します。</p>
+<table>
+  <tr><th>形式</th><th>対応</th><th>注意</th></tr>
+  <tr><td>EPUB（.epub）</td><td>○</td><td>リフロー型。固定レイアウトは一部のみ。</td></tr>
+  <tr><td>PDF（.pdf）</td><td>○（文字入り）</td><td>文字と画像を上から順に取り出します。段組みは読み順が前後することがあります。</td></tr>
+  <tr><td>Word（.docx）</td><td>○（本文 + インライン画像）</td><td>段落・表・画像を文書内の順番で読みます（画像は「電子書籍」から開いた場合）。</td></tr>
+  <tr><td>テキスト（.txt / .md / .html）</td><td>○</td><td>文字のみ（HTML は同じフォルダの画像も読みます）。</td></tr>
+  <tr><td>スキャン PDF</td><td>×</td><td>文字が無いため OCR が必要です。</td></tr>
+  <tr><td>MOBI / AZW3 / 旧 .doc</td><td>×</td><td>Calibre で EPUB に変換するか、Word で .docx として保存してください。</td></tr>
+</table>
+<figure>
+  <img src="画面例_電子書籍.png" alt="電子書籍（EPUB）の表示例">
+  <figcaption>電子書籍の例：本文の間に図版が入り、図の下にキャプションが出ます。</figcaption>
+</figure>
+<ol>
+  <li>「電子書籍」を押して <code>.epub</code> を選ぶ。</li>
+  <li>本文が段落ごとに文へ分かれ、原文行 + 訳文行で表示される。</li>
+  <li>図版は画面幅に合わせて拡大縮小され、中央に配置される。</li>
+  <li>「Word」で図版入りの Word、「PDF」で図版入りの A4 PDF を出力。「編集」で訳文を直せる。</li>
+</ol>
+<div class="note">図版の中の文字（写真の中の看板など）は翻訳しません（OCR は未対応）。
+DRM 付きの EPUB、Kindle（MOBI / AZW3）、旧 .doc は未対応です。Word（.docx）は本文 + インライン画像に対応します。</div>
+
+<div class="note">電子書籍（EPUB / PDF）でもコピーは同じです。
+「編集」にチェックしたあと、行を右クリック、または「コピー ▾」から、
+その文の原文・訳文をコピーできます（読み取り専用ではコピー不可）。
+単語・行の選択コピーは「編集」モードで使えます。</div>
+
+<h3>14.1 画像を本文データに挿入（Word と同じ操作）</h3>
+<p>2文2行のページで <b>画像を入れたい場所をクリック</b> すると、そこに縦線のカーソル
+（挿入位置）と薄い色の帯が表示されます。そのあと、次のどれかで画像を挿入できます。</p>
+<ul>
+  <li>ツールバーの <b>「画像 ▾」→「画像を挿入...」</b> でファイルを選ぶ</li>
+  <li><b>Ctrl+V</b> で、コピーした画像（スクリーンショット・Web の画像など）を貼り付ける</li>
+  <li>右クリック → <b>「ここに画像を挿入...」/「ここに画像を貼り付ける」</b></li>
+  <li>画像ファイルを <b>エクスプローラーから画面へドラッグ＆ドロップ</b></li>
+</ul>
+<ul>
+  <li>対応形式: <b>PNG / JPEG / TIFF（複数ページは全ページ）/ WEBP / BMP / GIF / ICO / TGA</b> など。
+    TIFF は読み込み時に PNG へ変換して保存します。</li>
+  <li>挿入位置は「先頭 / 文1の後 / … / 末尾」から選ぶこともできます。
+    未変換のときに追加した画像は、変換後に本文の先頭へ入ります。</li>
+  <li>挿入した画像は画面・PDF・Word に本文と同じ順番で出力されます。</li>
+  <li>「保存」で <code>.tw.json</code> に一緒に保存され、次回「開く」で復元されます。</li>
+  <li><b>削除</b>: 画像を右クリック →「この画像を削除」、画像を選んで Delete キー、
+    または「画像 ▾」→「挿入した画像を管理...」。</li>
+  <li><b>移動</b>: 画像をドラッグして別の位置へ。右クリック →「この画像の位置を変更...」でも可。</li>
+  <li>電子書籍の図版とユーザー挿入画像は、同じ表示単位で順番に並びます。
+    電子書籍の図版そのものは元ファイル由来のため削除できません。</li>
+</ul>
+<div class="note">本文の通常クリックは読み上げも行います。読み上げずに挿入位置だけ決めたいときは、
+右クリック →「ここに画像を挿入...」/「ここに画像を貼り付ける」を使ってください。</div>
+
+<h3>14.2 開発元・お問い合わせ</h3>
+<p>「設定」→「このアプリについて」に表示されます。</p>
+<table>
+  <tr><th>項目</th><th>内容</th></tr>
+  <tr><td>会社名 / ホームページ</td><td>LCC株式会社 — <a href="https://www.lcc-japan.co.jp/">https://www.lcc-japan.co.jp/</a></td></tr>
+  <tr><td>社長メールアドレス</td><td><a href="mailto:toshi10@lcc-japan.co.jp">toshi10@lcc-japan.co.jp</a></td></tr>
+  <tr><td>開発担当メールアドレス</td><td><a href="mailto:zhu@lcc-japan.co.jp">zhu@lcc-japan.co.jp</a></td></tr>
+</table>
+<p>会社名・URL・メールアドレスはクリックで開けます。メールアドレスは設定画面の「コピー」ボタンでもコピーできます。</p>
+
+<h2 id="c15">15. Google 翻訳風の機能</h2>
+<table>
+  <tr><th>機能</th><th>場所</th><th>動作</th></tr>
+  <tr><td>言語の入れ替え</td><td>上部の「⇄」</td><td>原文と訳文の言語を交換。「変換」で再翻訳。</td></tr>
+  <tr><td>履歴</td><td>上部「履歴」→ 履歴タブ</td><td>過去の原文・方向を一覧。訳文ペアがあれば「復元」で再翻訳せず即表示（古い履歴は再翻訳）。</td></tr>
+  <tr><td>TW 対訳ファイル</td><td>ツールバー「保存」/「開く」</td><td>今の 2文2行ページを .tw.json に保存。開くと再変換なしで読み上げ可能。</td></tr>
+  <tr><td>お気に入り</td><td>ツールバー「★」/ 履歴 → お気に入り</td><td>今のページを保存・削除。「復元」で即表示。</td></tr>
+  <tr><td>コピー</td><td>ツールバー「コピー」</td><td>表示中の内容をクリップボードへ。</td></tr>
+  <tr><td>読み上げ</td><td>原文 / 訳文クリック</td><td>原文は日本語のまま、訳文は各言語で。</td></tr>
+</table>
+<p>履歴は 50 件、お気に入りは 100 件まで <code>library.json</code> に保存されます。
+訳文ペア付きの履歴・お気に入りは、復元時に再翻訳せずそのまま表示します。
+「履歴」画面の「削除」「全削除」で整理できます。
+電子書籍のお気に入りは本文のみ保存されます（図版は保存されません）。
+図版も含めて保存したいときは、ツールバーの「保存」で TW 対訳ファイル（.tw.json）に保存してください。</p>
+
+<h2 id="c16">16. 既知の制限・次期</h2>
+<ul>
+  <li>Google 翻訳にはインターネット接続が必要です。オフライン版の M2M100 はネット不要ですが、翻訳品質は Google より低くなります。</li>
+  <li>「自分の本」のページは JSON 手書きです（ページ編集 UI はありません）。</li>
+  <li>図版ノートは 1 ページのみ（複数ページのノートは未対応）。</li>
+  <li>音声認識（発音チェック）は未実装です。</li>
+  <li>電子書籍は EPUB / PDF（文字入り）/ Word（.docx、本文 + インライン画像）/ テキスト。
+    スキャン PDF、図版内の文字（OCR）、旧 .doc は翻訳できません。</li>
+  <li>Word 出力に図版ノートは含まれません（PDF 出力時のみ）。</li>
+</ul>
+
+<h2 id="c17">17. 付録</h2>
+<h3>設定ファイル（config.local.json）</h3>
+<pre>{
+  "engine_mode": "auto",
+  "font_size": 16,
+  "jp_font": "Yu Gothic",
+  "en_font": "Georgia",
+  "use_cache": 1,
+  "pdf_include_notes": 1
+}</pre>
+<h3>環境変数（上級者向け）</h3>
+<table>
+  <tr><th>変数</th><th>既定</th><th>説明</th></tr>
+  <tr><td><code>JP_ENGINE_MODE</code></td><td><code>auto</code></td><td><code>auto</code> / <code>google</code> / <code>offline</code></td></tr>
+  <tr><td><code>JP_OFFLINE_MODEL_DIR</code></td><td><code>models/m2m100-418m-int8</code></td><td>オフラインモデルのフォルダ</td></tr>
+  <tr><td><code>JP_OFFLINE_BEAM_SIZE</code></td><td><code>4</code></td><td>オフライン翻訳の beam size</td></tr>
+  <tr><td><code>GOOGLE_TRANSLATE_API_KEY</code></td><td>—</td><td>設定すると Google Cloud Translation v2 を使用</td></tr>
+  <tr><td><code>JP_TRANSLATOR_WEB_WORKERS</code></td><td>4</td><td>内蔵翻訳の同時リクエスト数</td></tr>
+  <tr><td><code>JP_TRANSLATOR_FONT_SIZE</code></td><td>16</td><td>画面/PDF の基準 pt</td></tr>
+  <tr><td><code>JP_TRANSLATOR_CACHE</code></td><td>1</td><td>翻訳キャッシュ</td></tr>
+</table>
+<h3>同梱物</h3>
+<table>
+  <tr><th>ファイル/フォルダ</th><th>内容</th></tr>
+  <tr><td><code>TW.exe</code></td><td>本体（Python 不要）</td></tr>
+  <tr><td><code>models\m2m100-418m-int8\</code></td><td>オフライン版のみ（M2M100 モデル / 約500MB）</td></tr>
+  <tr><td><code>使用手順.txt</code></td><td>このクイックガイド</td></tr>
+  <tr><td><code>マニュアル.html</code></td><td>このマニュアル</td></tr>
+  <tr><td><code>画面例.png</code></td><td>画面のスクリーンショット</td></tr>
+  <tr><td><code>画面例_電子書籍.png</code></td><td>電子書籍表示のスクリーンショット</td></tr>
+  <tr><td><code>glossary.json</code> / <code>book.json</code></td><td>用語集 / 自分の本</td></tr>
+</table>
+<p class="small">TW Version 3.7 / 2026-11-29 — このマニュアルはアプリと同じフォルダに置いてください。</p>
+</main>
+</body>
+</html>

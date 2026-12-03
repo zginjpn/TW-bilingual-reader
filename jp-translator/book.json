@@ -1,0 +1,108 @@
+{
+  "title": "私の本",
+  "pages": [
+    {
+      "id": "semicircle",
+      "title": "半円",
+      "keywords": [
+        "半円",
+        "semicircle",
+        "half circle"
+      ],
+      "body": "円を直径で2つに分けたときの、それぞれの形。\n\n直径が円をちょうど半分に切るので、弧は円周の半分、面積は円の半分になる。\n英語では semicircle。semi（半分）+ circle（円）。\n\n関連: 円 / 直径",
+      "related": [
+        "circle",
+        "diameter"
+      ]
+    },
+    {
+      "id": "diameter",
+      "title": "直径",
+      "keywords": [
+        "直径",
+        "diameter"
+      ],
+      "body": "円の中心を通り、円周上の2点を結ぶ線分。長さは半径の2倍。\n\n直径 d、半径 r のとき d = 2r。円周は πd、面積は πr²。\n英語では diameter。dia（向こう側）+ meter（測る）。",
+      "related": [
+        "circle",
+        "semicircle"
+      ]
+    },
+    {
+      "id": "circle",
+      "title": "円",
+      "keywords": [
+        "円",
+        "circle",
+        "サークル"
+      ],
+      "body": "1つの点（中心）から等しい距離にある点の集まり。\n\n数学の circle は図形。日本の通貨の「円」は yen なので、文脈で区別する。\nこのアプリでは、数学文脈の「円」を circle に固定する用語集を用意している。",
+      "related": [
+        "diameter",
+        "semicircle"
+      ]
+    },
+    {
+      "id": "rust-belt",
+      "title": "ラストベルト（Rust Belt）",
+      "keywords": [
+        "ラストベルト",
+        "ラスト・ベルト",
+        "Rust Belt",
+        "Last Belt"
+      ],
+      "body": "アメリカ中西部・北東部の製造業が衰退した地域の通称。\n\nRust は「さび」。かつて鉄鋼・自動車で栄えた工場地帯がさび付いたことから\nRust Belt と呼ばれる。Last Belt（最後のベルト）は誤訳。\n\n日経新聞の英語版で Last Belt と訳された例があり、文脈知らずの機械翻訳の\n典型例として有名。用語集で Rust Belt に固定できる。",
+      "related": [
+        "liberal-arts"
+      ]
+    },
+    {
+      "id": "ohtani",
+      "title": "大谷翔平（Shohei Ohtani）",
+      "keywords": [
+        "大谷翔平",
+        "Shohei Ohtani",
+        "Ohtani"
+      ],
+      "body": "日本のプロ野球選手。投手と打者の二刀流で、MLB で歴史的な成績を残した。\n\n英語表記は Shohei Ohtani（名前 → 姓の順）。日本語の「大谷翔平」を\nそのままローマ字にすると Ohtani Shohei になるが、英語圏では逆順が標準。\n人名はカタカナ英語にせず、原語表記を保つ。",
+      "related": []
+    },
+    {
+      "id": "giga",
+      "title": "GIGAスクール構想",
+      "keywords": [
+        "GIGAスクール構想",
+        "GIGA School Program",
+        "GIGA"
+      ],
+      "body": "文部科学省が進める、小中学生に1人1台の端末と高速通信環境を整備する政策。\n\n端末は Chromebook / iPad / Windows PC の3系統。自治体ごとに選定が異なる。\n英語では GIGA School Program と表記する。",
+      "related": []
+    },
+    {
+      "id": "liberal-arts",
+      "title": "リベラルアーツ（liberal arts）",
+      "keywords": [
+        "リベラルアーツ",
+        "liberal arts",
+        "教養"
+      ],
+      "body": "特定の職業技術ではなく、思考力・判断力・表現力の土台となる幅広い学問。\n\n語源は「自由な人にふさわしい学問」。英語では liberal arts。\n日英2行表記で、言葉の背景にある歴史や文脈ごと理解するのが狙い。",
+      "related": [
+        "rust-belt"
+      ]
+    },
+    {
+      "id": "two-line",
+      "title": "2文2行（two-line bilingual）",
+      "keywords": [
+        "2文2行",
+        "日英2行",
+        "two-line"
+      ],
+      "body": "1つの文のすぐ下に、その訳文を置く表示形式。\n\n左右に分けた翻訳画面では、用語チェックのたびに目線が左右に往復する。\n上下に置けば、原文と訳文の対応が一目で分かる。\nこのアプリの中心にある考え方。",
+      "related": [
+        "liberal-arts"
+      ]
+    }
+  ]
+}

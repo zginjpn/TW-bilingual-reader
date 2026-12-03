@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>TW — 図版つき電子書籍のデモ</title>
+<style>
+  :root{--ink:#23201c;--muted:#6b6459;--line:#e3ddd0;--accent:#0f6f66;--bg:#f4f1e8;--card:#fffdf9}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:"Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;line-height:1.75}
+  main{max-width:1000px;margin:0 auto;padding:36px 28px 60px}
+  h1{font-size:30px;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 22px}
+  h2{font-size:20px;margin:34px 0 10px;border-left:5px solid var(--accent);padding-left:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0;
+        box-shadow:0 4px 18px rgba(35,32,28,.06)}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  img{width:100%;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+  .tag{display:inline-block;background:#e8f2fb;color:#1d3f5e;border-radius:999px;
+       padding:1px 10px;font-size:12px;margin-right:6px}
+  .ok{background:#eef7f4;border:1px solid #cfe6df;border-radius:8px;padding:10px 14px;font-size:14px}
+  .note{color:var(--muted);font-size:13px}
+  a{color:var(--accent)}
+  code{background:#f1ece1;border-radius:4px;padding:1px 5px;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>TW</h1>
+<p class="sub">図と文字が混ざった電子書籍を、原文＋訳文の2行で読むデモ</p>
+
+<div class="card">
+  <p><b>やったこと</b>：EPUB の本を読み込み、本文を1文ずつ翻訳し、
+  <b>図版を本の順番のまま</b>に差し込んで表示します。そのまま図版入りの Word（.docx）や A4 PDF にできます。</p>
+  <p class="note">翻訳は内蔵 Google 翻訳（API キー不要）。図版は自動で拡大縮小・中央配置。
+  図の中の文字は翻訳しません（OCR は未対応）。</p>
+</div>
+
+<h2>1. 日本語の図解の本 → 英語</h2>
+<div class="card">
+  <p><span class="tag">16段落</span><span class="tag">図4点</span><span class="tag">26文</span>
+     <span class="tag">変換 約1〜5秒</span></p>
+  <img src="screenshots/図形の本_画面.png" alt="図形の本の画面">
+  <p>円・三角形・長方形・立方体の図が、本文の間に入ります。
+  図の位置は原書の順番のまま。原文（日本語）の下に英語の訳文が並びます。</p>
+  <p>▶ 変換結果の PDF：<a href="output/図形の本_日英対訳.pdf">図形の本_日英対訳.pdf</a>
+     （6ページ・図4点）<br>
+     ▶ 変換結果の Word：<a href="output/図形の本_日英対訳.docx">図形の本_日英対訳.docx</a></p>
+</div>
+
+<h2>2. 英語の絵本 → 日本語</h2>
+<div class="card">
+  <p><span class="tag">45段落</span><span class="tag">挿絵29点</span><span class="tag">66文</span>
+     <span class="tag">変換 約2〜20秒</span></p>
+  <img src="screenshots/Peter_Rabbit_画面.png" alt="Peter Rabbit の画面">
+  <p>パブリックドメインの絵本「The Tale of Peter Rabbit」（Project Gutenberg #14838）を
+  英語 → 日本語に。Beatrix Potter 自身の挿絵29点が、原書の順番で残ります。</p>
+  <p>▶ 変換結果の PDF：<a href="output/Peter_Rabbit_日英対訳.pdf">Peter_Rabbit_日英対訳.pdf</a>
+     （31ページ・挿絵29点）<br>
+     ▶ 変換結果の Word：<a href="output/Peter_Rabbit_日英対訳.docx">Peter_Rabbit_日英対訳.docx</a></p>
+</div>
+
+<h2>3. 同じ本を PDF にしても読める</h2>
+<div class="card">
+  <p><span class="tag">PDF 26文</span><span class="tag">図4点</span>
+     <span class="tag">変換 約1〜8秒</span></p>
+  <img src="screenshots/PDF版_画面.png" alt="PDF 本の画面">
+  <p>同じ内容を PDF の本にしたもの。PDF でも、ページ内の文字と図版を
+  上から順に取り出して 2文2行にできます。</p>
+  <p>▶ 変換結果の PDF：<a href="output/図形の本_PDF版_日英対訳.pdf">図形の本_PDF版_日英対訳.pdf</a>
+     （6ページ・図4点）<br>
+     ▶ 変換結果の Word：<a href="output/図形の本_PDF版_日英対訳.docx">図形の本_PDF版_日英対訳.docx</a></p>
+</div>
+
+<h2>4. 試し方</h2>
+<div class="card">
+  <ol>
+    <li><code>TW.exe</code> をダブルクリック。</li>
+    <li>ツールバーの「電子書籍」を押し、<code>books/</code> の EPUB を選ぶ。</li>
+    <li>本文が2文2行で表示され、図版が本の順番どおりに入ります。</li>
+    <li>「Word」で図版入り .docx、「PDF」で図版入り A4 PDF を出力できます。</li>
+  </ol>
+</div>
+
+<h2>5. できること / できないこと</h2>
+<div class="ok">
+  <b>できる</b>：EPUB / PDF（文字入り）/ Word（.docx、本文のみ）/ テキストの本文翻訳 /
+  図版の順序保持・自動レイアウト / 図版入り Word / 図版入り PDF /
+  原文・訳文の読み上げ / 編集 / 履歴・お気に入り
+</div>
+<p class="note">
+  <b>できない</b>：スキャンした PDF（OCR が必要）、図版内の文字、DRM 付き EPUB、
+  Kindle（MOBI / AZW3）、旧 .doc、固定レイアウト EPUB の完全再現。
+  Word 出力に図版ノートは含まれません（PDF 出力時のみ）。
+</p>
+
+<p class="note">※ 挿絵：The Tale of Peter Rabbit, Beatrix Potter（1902, Project Gutenberg #14838 / 米国パブリックドメイン）。</p>
+</main>
+<p class="small">v3.5: 「あ ひらがな」ボタン / 「保存」で .tw.json に保存 / 次回「開く」で再変換なし。</p>
+</body>
+</html>

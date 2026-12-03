@@ -1,0 +1,43 @@
+{
+ "format": "tw-bilingual",
+ "version": 1,
+ "app": "TW",
+ "saved_at": "2026-11-20T12:05:41",
+ "title": "円を直径で2つに分けると、それぞれの形は半円になります。",
+ "direction": "ja-en",
+ "source_lang": "ja",
+ "target_lang": "en",
+ "mode": "both",
+ "source_text": "円を直径で2つに分けると、それぞれの形は半円になります。\nアメリカのラストベルトは製造業の衰退を象徴しています。\n大谷翔平はワールドシリーズで歴史的な活躍を見せました。\n\n日本の初等教育では、すべての検定教科書を日英2行表記にすると、英語が自然に目に入ります。",
+ "pairs": [
+  {
+   "source": "円を直径で2つに分けると、それぞれの形は半円になります。",
+   "target": "If circle is divided into two by diameter, each shape becomes semicircle.",
+   "source_lang": "ja",
+   "target_lang": "en",
+   "para": 0
+  },
+  {
+   "source": "アメリカのラストベルトは製造業の衰退を象徴しています。",
+   "target": "America's Rust Belt symbolizes the decline of manufacturing.",
+   "source_lang": "ja",
+   "target_lang": "en",
+   "para": 0
+  },
+  {
+   "source": "大谷翔平はワールドシリーズで歴史的な活躍を見せました。",
+   "target": "Shohei Ohtani had a historic performance in the World Series.",
+   "source_lang": "ja",
+   "target_lang": "en",
+   "para": 0
+  },
+  {
+   "source": "日本の初等教育では、すべての検定教科書を日英2行表記にすると、英語が自然に目に入ります。",
+   "target": "In elementary education in Japan, all certification textbooks are written in two lines in Japanese and English, so that English becomes more visible.",
+   "source_lang": "ja",
+   "target_lang": "en",
+   "para": 1
+  }
+ ],
+ "ebook": null
+}

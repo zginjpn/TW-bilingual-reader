@@ -1,0 +1,607 @@
+我明确要的是**小的本地 LLM**，而且要用 **API 方式调用**——也就是本地跑一个 LLM 服务，程序通过 API 去调它实现翻译。
+
+---
+
+# 日语实时翻译项目实现方案（本地 LLM + API 调用）
+
+## 一、核心思路
+
+```
+┌──────────────────────────┐
+│   桌面应用（Python Tkinter）│
+│                          │
+│   输入日语 → 显示原文     │
+│           → 显示译文     │
+└────────────┬─────────────┘
+             │ HTTP (localhost)
+             ▼
+┌──────────────────────────┐
+│   本地 LLM 服务           │
+│   Ollama / llama.cpp      │
+│   运行 0.8B 模型           │
+│   提供 OpenAI 兼容 API    │
+└──────────────────────────┘
+```
+
+- **模型**：本地 0.8B 级别 LLM（Qwen / CAT-Translate 等）
+- **服务**：用 Ollama 或 `llama-cpp-python` 的 server 模式，暴露 HTTP API
+- **应用**：Python 桌面程序，通过 `http://localhost:11434` 调用本地 API
+- **完全离线，零成本，不依赖任何外部翻译 API**
+
+
+## 二、为什么用“本地 LLM + API”这种方式
+
+| 对比 | 直接内嵌模型（in-process） | 本地 LLM + API（本方案） |
+|---|---|---|
+| 启动速度 | 每次启动都要加载模型 | 模型服务常驻，应用秒开 |
+| 内存占用 | 应用和模型绑在一起 | 服务独立，应用轻量 |
+| 多程序共用 | 每个程序都加载一份 | 一个模型服务，多个客户端共用 |
+| 升级模型 | 要改代码重打包 | 只换服务里的模型 |
+| 调试 | 难 | 可以用 curl / Postman 单独测 |
+| 打包 | 模型文件要一起塞进去 | 应用和服务分开部署 |
+
+**结论**：用 API 方式更灵活、更专业，也符合你说的“调用 API 去做”。
+
+
+## 三、模型选型
+
+| 模型 | 参数量 | 语言支持 | 说明 |
+|---|---|---|---|
+| **Qwen2.5-0.5B-Instruct** | 0.5B | 中日英韩等 29 种 | 通用性最好，推荐首选 |
+| **Qwen2.5-1.5B-Instruct** | 1.5B | 同上 | 质量更好，内存占用约 1.5GB |
+| **CAT-Translate-0.8B** | 0.8B | 日↔英专精 | 日英翻译质量高，但语言少 |
+| **Hunyuan-MT-7B** | 7B | 33 种 | 质量最高，但偏大，需要 8GB+ 内存 |
+
+**建议**：先用 **Qwen2.5-0.5B-Instruct**（体积小、语言多、够用），如果日语→中文质量不够，升级到 **Qwen2.5-1.5B-Instruct**。
+
+
+## 四、本地 LLM 服务部署
+
+### 方案 A：Ollama（推荐，最简单）
+
+1. 下载安装 Ollama：https://ollama.com
+2. 拉取模型：
+
+```bash
+ollama pull qwen2.5:0.5b
+```
+
+3. 启动服务（安装后默认自动运行）：
+
+```bash
+ollama serve
+```
+
+4. 验证：
+
+```bash
+curl http://localhost:11434/api/chat -d '{
+  "model": "qwen2.5:0.5b",
+  "messages": [{"role": "user", "content": "こんにちは"}]
+}'
+```
+
+Ollama 默认监听 `http://localhost:11434`，提供 REST API。
+
+### 方案 B：llama-cpp-python 的 server 模式
+
+如果不想装 Ollama，可以用 `llama-cpp-python` 自带的服务：
+
+```bash
+pip install "llama-cpp-python[server]"
+
+python -m llama_cpp.server \
+  --model models/qwen2.5-0.5b-instruct-q4_k_m.gguf \
+  --host 127.0.0.1 \
+  --port 8000 \
+  --n_ctx 2048
+```
+
+它会暴露一个 **OpenAI 兼容 API**：`http://localhost:8000/v1/chat/completions`
+
+**推荐用方案 A（Ollama）**，安装简单、管理方便。
+
+
+## 五、项目结构
+
+```
+jp-translator/
+├── main.py              # 桌面应用入口
+├── llm_client.py        # 本地 LLM API 封装
+├── config.py            # 配置（服务地址、模型名、语言列表）
+├── ui.py                # Tkinter 界面
+├── requirements.txt
+├── start.bat            # Windows 一键启动（含启动 Ollama）
+├── start.sh             # Mac/Linux 一键启动
+└── README.md
+```
+
+
+## 六、核心代码
+
+### `config.py`
+
+```python
+# 本地 LLM 服务地址（Ollama 默认端口）
+LLM_BASE_URL = "http://localhost:11434"
+LLM_MODEL = "qwen2.5:0.5b"
+
+# 支持的目标语言
+LANGUAGES = {
+    "中文": "简体中文",
+    "English": "English",
+    "한국어": "한국어",
+    "Français": "Français",
+    "Deutsch": "Deutsch",
+    "Español": "Español",
+    "Tiếng Việt": "Tiếng Việt",
+    "ไทย": "ไทย",
+}
+
+# 默认语言
+DEFAULT_LANG = "中文"
+
+# 超时（秒）
+TIMEOUT = 30
+```
+
+### `llm_client.py`
+
+```python
+import httpx
+from config import LLM_BASE_URL, LLM_MODEL, TIMEOUT
+
+
+class LocalLLMClient:
+    """封装本地 LLM 的 API 调用（Ollama /api/chat）"""
+
+    def __init__(self, base_url=None, model=None):
+        self.base_url = (base_url or LLM_BASE_URL).rstrip("/")
+        self.model = model or LLM_MODEL
+
+    def translate(self, text, target_lang):
+        """把日语翻译成目标语言"""
+        text = text.strip()
+        if not text:
+            return ""
+
+        system_prompt = (
+            "あなたはプロの翻訳者です。"
+            "ユーザーが入力した日本語を、指定された言語に翻訳してください。"
+            "翻訳結果だけを出力し、説明や注釈は一切付けないでください。"
+        )
+
+        user_prompt = (
+            f"次の日本語を{target_lang}に翻訳してください。"
+            f"翻訳結果のみを出力：\n{text}"
+        )
+
+        payload = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "stream": False,
+            "options": {
+                "temperature": 0.1,
+                "top_p": 0.9,
+                "repeat_penalty": 1.1,
+                "num_predict": 512,
+            },
+        }
+
+        with httpx.Client(timeout=TIMEOUT) as client:
+            resp = client.post(f"{self.base_url}/api/chat", json=payload)
+
+        if resp.status_code != 200:
+            raise RuntimeError(f"LLM 服务返回错误：{resp.status_code} {resp.text}")
+
+        data = resp.json()
+        result = data.get("message", {}).get("content", "").strip()
+        return self._clean(result, target_lang)
+
+    @staticmethod
+    def _clean(text, target_lang):
+        """清理模型可能带出的前缀和多余符号"""
+        prefixes = [
+            "翻訳：", "翻訳:", "译文：", "译文:",
+            "翻译：", "翻译:", "Translation:", "Translation：",
+            f"{target_lang}：", f"{target_lang}:",
+        ]
+        for p in prefixes:
+            if text.startswith(p):
+                text = text[len(p):].strip()
+        return text.strip().strip('"').strip("「」")
+
+    def check_health(self):
+        """检查本地 LLM 服务是否可用"""
+        try:
+            with httpx.Client(timeout=5) as client:
+                resp = client.get(f"{self.base_url}/api/tags")
+            return resp.status_code == 200
+        except Exception:
+            return False
+```
+
+### `ui.py`
+
+```python
+import tkinter as tk
+import threading
+from llm_client import LocalLLMClient
+from config import LANGUAGES, DEFAULT_LANG
+
+
+class TranslatorApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("日语实时翻译（本地 LLM）")
+        self.root.geometry("720x640")
+        self.root.configure(bg="#f0f4f8")
+
+        self.client = LocalLLMClient()
+        self.current_lang = LANGUAGES[DEFAULT_LANG]
+        self.timer = None
+        self.last_text = ""
+
+        self._build_ui()
+        self._check_service()
+
+    def _build_ui(self):
+        # 标题
+        tk.Label(
+            self.root, text="日本語 → リアルタイム翻訳（ローカルLLM）",
+            font=("Microsoft YaHei", 15, "bold"),
+            bg="#f0f4f8", fg="#2c3e50",
+        ).pack(pady=(16, 10))
+
+        # 输入框
+        self.input_text = tk.Text(
+            self.root, height=4, font=("Yu Gothic", 16),
+            wrap="word", relief="solid", bd=1,
+        )
+        self.input_text.pack(fill="x", padx=20, pady=(0, 10))
+        self.input_text.bind("<KeyRelease>", self._on_input)
+
+        # 语言按钮
+        lang_frame = tk.Frame(self.root, bg="#f0f4f8")
+        lang_frame.pack(fill="x", padx=20, pady=(0, 10))
+        self.lang_buttons = {}
+        for name, code in LANGUAGES.items():
+            btn = tk.Button(
+                lang_frame, text=name,
+                font=("Microsoft YaHei", 11),
+                relief="solid", bd=1, padx=12, pady=4,
+                bg="white", fg="#24292f",
+                command=lambda n=name: self._switch_lang(n),
+            )
+            btn.pack(side="left", padx=3, pady=3)
+            self.lang_buttons[name] = btn
+        self._highlight_lang(DEFAULT_LANG)
+
+        # 原文卡片
+        tk.Label(
+            self.root, text="日本語原文",
+            font=("Microsoft YaHei", 10),
+            bg="#f0f4f8", fg="#8b949e", anchor="w",
+        ).pack(fill="x", padx=22)
+
+        self.original_text = tk.Label(
+            self.root, text="ここに入力した日本語が表示されます",
+            font=("Yu Gothic", 18), bg="white", fg="#c8ccd1",
+            wraplength=660, justify="left", anchor="w",
+            relief="solid", bd=1, padx=14, pady=12,
+        )
+        self.original_text.pack(fill="x", padx=20, pady=(2, 10))
+
+        # 译文卡片
+        self.translated_label = tk.Label(
+            self.root, text=f"{DEFAULT_LANG}译文",
+            font=("Microsoft YaHei", 10),
+            bg="#f0f4f8", fg="#8b949e", anchor="w",
+        )
+        self.translated_label.pack(fill="x", padx=22)
+
+        self.translated_text = tk.Label(
+            self.root, text="译文会自动显示在这里",
+            font=("Microsoft YaHei", 18), bg="white", fg="#c8ccd1",
+            wraplength=660, justify="left", anchor="w",
+            relief="solid", bd=1, padx=14, pady=12,
+        )
+        self.translated_text.pack(fill="x", padx=20, pady=(2, 10))
+
+        # 状态栏
+        self.status = tk.Label(
+            self.root, text="",
+            font=("Microsoft YaHei", 10),
+            bg="#f0f4f8", fg="#8b949e",
+        )
+        self.status.pack(pady=(4, 10))
+
+    def _check_service(self):
+        """启动时检查本地 LLM 服务是否在线"""
+        def worker():
+            ok = self.client.check_health()
+            self.root.after(0, lambda: self._set_service_status(ok))
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _set_service_status(self, ok):
+        if ok:
+            self.status.configure(text="本地 LLM 服务已连接", fg="#27ae60")
+        else:
+            self.status.configure(
+                text="⚠ 本地 LLM 服务未启动，请先运行 ollama serve",
+                fg="#e74c3c",
+            )
+
+    def _highlight_lang(self, name):
+        for n, btn in self.lang_buttons.items():
+            if n == name:
+                btn.configure(bg="#4a90d9", fg="white", relief="flat")
+            else:
+                btn.configure(bg="white", fg="#24292f", relief="solid")
+
+    def _switch_lang(self, name):
+        self.current_lang = LANGUAGES[name]
+        self._highlight_lang(name)
+        self.translated_label.configure(text=f"{name}译文")
+        if self.input_text.get("1.0", "end").strip():
+            self._do_translate()
+
+    def _on_input(self, event=None):
+        text = self.input_text.get("1.0", "end").strip()
+
+        if text:
+            self.original_text.configure(text=text, fg="#24292f")
+        else:
+            self.original_text.configure(
+                text="ここに入力した日本語が表示されます", fg="#c8ccd1"
+            )
+            self.translated_text.configure(
+                text="译文会自动显示在这里", fg="#c8ccd1"
+            )
+            self.status.configure(text="")
+            self.last_text = ""
+            return
+
+        if text == self.last_text:
+            return
+
+        if self.timer:
+            self.root.after_cancel(self.timer)
+        self.timer = self.root.after(700, self._do_translate)
+
+    def _do_translate(self):
+        text = self.input_text.get("1.0", "end").strip()
+        if not text:
+            return
+        self.last_text = text
+        self.status.configure(text="翻訳中…", fg="#4a90d9")
+
+        def worker():
+            try:
+                result = self.client.translate(text, self.current_lang)
+                self.root.after(0, lambda: self._show_result(result))
+            except Exception as e:
+                self.root.after(0, lambda: self._show_error(str(e)))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _show_result(self, result):
+        self.translated_text.configure(text=result or "(空)", fg="#24292f")
+        self.status.configure(text="翻訳完了", fg="#27ae60")
+
+    def _show_error(self, msg):
+        self.translated_text.configure(text="翻译出错", fg="#e74c3c")
+        self.status.configure(text=f"错误：{msg}", fg="#e74c3c")
+```
+
+### `main.py`
+
+```python
+import tkinter as tk
+from ui import TranslatorApp
+
+
+def main():
+    root = tk.Tk()
+    TranslatorApp(root)
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### `requirements.txt`
+
+```
+httpx==0.27.2
+```
+
+Tkinter 是 Python 内置库，不用装。Ollama 是独立程序，不在 pip 里。
+
+
+## 七、一键启动脚本
+
+### `start.bat`（Windows）
+
+```bat
+@echo off
+chcp 65001 >nul
+cd /d "%~dp0"
+
+echo ====================================
+echo   日语实时翻译 - 本地 LLM 版
+echo ====================================
+
+REM 检查 Ollama 是否在运行
+tasklist /FI "IMAGENAME eq ollama.exe" | find /I "ollama.exe" >nul
+if errorlevel 1 (
+    echo 启动 Ollama 服务...
+    start "" ollama serve
+    timeout /t 3 >nul
+)
+
+REM 检查模型是否已拉取
+ollama list | find /I "qwen2.5:0.5b" >nul
+if errorlevel 1 (
+    echo 首次运行，正在下载模型 qwen2.5:0.5b ...
+    ollama pull qwen2.5:0.5b
+)
+
+REM 安装 Python 依赖
+if not exist "venv" (
+    python -m venv venv
+)
+call venv\Scripts\activate.bat
+pip install -q -r requirements.txt
+
+REM 启动应用
+python main.py
+pause
+```
+
+### `start.sh`（Mac / Linux）
+
+```bash
+#!/bin/bash
+cd "$(dirname "$0")"
+
+echo "===================================="
+echo "  日语实时翻译 - 本地 LLM 版"
+echo "===================================="
+
+if ! pgrep -x "ollama" > /dev/null; then
+    echo "启动 Ollama 服务..."
+    ollama serve &
+    sleep 3
+fi
+
+if ! ollama list | grep -q "qwen2.5:0.5b"; then
+    echo "首次运行，下载模型..."
+    ollama pull qwen2.5:0.5b
+fi
+
+if [ ! -d "venv" ]; then
+    python3 -m venv venv
+fi
+source venv/bin/activate
+pip install -q -r requirements.txt
+
+python main.py
+```
+
+赋予执行权限：
+
+```bash
+chmod +x start.sh
+```
+
+
+## 八、实施步骤
+
+| 阶段 | 任务 | 时间 |
+|---|---|---|
+| 1 | 安装 Ollama，拉取 qwen2.5:0.5b 模型 | 30 分钟 |
+| 2 | 用 curl 验证本地 API 可用 | 15 分钟 |
+| 3 | 写 config.py / llm_client.py | 1 小时 |
+| 4 | 写 ui.py，完成桌面界面 | 2 小时 |
+| 5 | 联调测试，调提示词提升翻译质量 | 2 小时 |
+| 6 | 写启动脚本、README | 1 小时 |
+| 7 | 打包交付 | 1 小时 |
+
+**总计：约 1 个工作日**
+
+
+## 九、交付方式
+
+### 打包成 exe（只打包桌面应用）
+
+```bash
+pip install pyinstaller
+pyinstaller --onefile --windowed --name=日语翻译 main.py
+```
+
+生成 `dist/日语翻译.exe`。
+
+### 交付清单
+
+```
+交付文件夹/
+├── 日语翻译.exe           # 双击运行（需本机已装 Ollama 并拉取模型）
+├── README.md              # 说明：先装 Ollama、再拉模型、再运行 exe
+├── start.bat              # 一键启动（自动检查 Ollama + 模型 + 启动 exe）
+└── requirements.txt
+```
+
+### 更省事的交付方式（推荐）
+
+给老板一个 `start.bat`，里面自动做三件事：
+
+1. 检查/启动 Ollama
+2. 检查/拉取模型
+3. 启动应用
+
+老板只需要：**装一次 Ollama → 双击 start.bat**，之后每次双击就行。
+
+
+## 十、如何提升翻译质量
+
+小模型翻译质量有限，可以通过以下方式优化：
+
+1. **换大一点的模型**：`qwen2.5:1.5b` 或 `qwen2.5:3b`，质量明显提升，内存占用 1.5-3GB
+2. **优化提示词**：明确要求“只输出译文”，加 few-shot 示例
+3. **低 temperature**：设 0.1，输出更稳定
+4. **日英专精模型**：如果主要翻英文，用 `CAT-Translate-0.8b`
+5. **后处理**：清理模型可能带出的“翻译：”“译文：”等前缀（已在代码里做）
+
+### 提示词优化示例
+
+如果发现模型输出不稳定，把 `llm_client.py` 里的 prompt 换成 few-shot：
+
+```python
+user_prompt = (
+    "请把下面的日语翻译成{target}。只输出译文，不要解释。\n\n"
+    "例1：\n"
+    "日语：こんにちは\n"
+    "译文：你好\n\n"
+    "例2：\n"
+    "日语：ありがとうございます\n"
+    "译文：谢谢\n\n"
+    "现在翻译：\n"
+    "日语：{text}\n"
+    "译文："
+).format(target=target_lang, text=text)
+```
+
+
+## 十一、风险与对策
+
+| 风险 | 对策 |
+|---|---|
+| 小模型翻译质量不够 | 升级到 1.5B 或 3B 模型 |
+| 模型输出带解释 | few-shot 提示词 + 后处理清理 |
+| 首次加载慢 | 模型服务常驻，应用秒开 |
+| 老板不会装 Ollama | 写详细 README + 一键脚本 |
+| 内存不足 | 用 0.5B 模型，内存约 500MB |
+| 打包体积大 | 只打包应用（几 MB），模型交给 Ollama 管理 |
+
+
+## 十二、总结
+
+| 项目 | 方案 |
+|---|---|
+| 形态 | Python 桌面应用（Tkinter） |
+| 翻译引擎 | **本地 LLM（Qwen2.5-0.5B）** |
+| 调用方式 | **HTTP API 调本地 Ollama 服务** |
+| 显示 | 上行日语原文，下行译文 |
+| 实时性 | 停止输入 0.7 秒后自动翻译 |
+| 语言 | 中文、英文、韩文等 8 种 |
+| 成本 | **完全免费，零 API 费用** |
+| 隐私 | **数据不出本机** |
+| 交付 | exe + 一键启动脚本 + README |
+| 周期 | 约 1 个工作日 |
+
+需要我把这份方案导出成 Word 文档，或者直接把代码写成可运行的文件给你吗？

@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "source": "ラストベルト",
+      "target": "Rust Belt",
+      "direction": "ja-en",
+      "case_sensitive": false,
+      "wrong": [
+        "Last Belt",
+        "last belt",
+        "Last belt"
+      ],
+      "note": "米国中西部の製造業衰退地域。直訳の Last Belt は誤り。"
+    },
+    {
+      "source": "ラスト・ベルト",
+      "target": "Rust Belt",
+      "direction": "ja-en",
+      "case_sensitive": false,
+      "wrong": [
+        "Last Belt",
+        "last belt"
+      ],
+      "note": "表記ゆれ。"
+    },
+    {
+      "source": "Rust Belt",
+      "target": "ラストベルト",
+      "direction": "en-ja",
+      "case_sensitive": false,
+      "wrong": [
+        "ラスト・ベルト",
+        "ラストベルト地帯"
+      ],
+      "note": "固有名詞としてカタカナで定着。"
+    },
+    {
+      "source": "半円",
+      "target": "semicircle",
+      "direction": "ja-en",
+      "case_sensitive": false,
+      "wrong": [
+        "half circle",
+        "half-circle"
+      ],
+      "note": "数学用語。"
+    },
+    {
+      "source": "semicircle",
+      "target": "半円",
+      "direction": "en-ja",
+      "case_sensitive": false,
+      "wrong": [],
+      "note": "数学用語。"
+    },
+    {
+      "source": "直径",
+      "target": "diameter",
+      "direction": "ja-en",
+      "case_sensitive": false,
+      "wrong": [],
+      "note": "数学用語。"
+    },
+    {
+      "source": "diameter",
+      "target": "直径",
+      "direction": "en-ja",
+      "case_sensitive": false,
+      "wrong": [],
+      "note": "数学用語。"
+    },
+    {
+      "source": "円",
+      "target": "circle",
+      "direction": "ja-en",
+      "case_sensitive": false,
+      "wrong": [
+        "yen",
+        "Yen"
+      ],
+      "note": "数学文脈では通貨の「円」ではなく図形の circle。"
+    },
+    {
+      "source": "circle",
+      "target": "円",
+      "direction": "en-ja",
+      "case_sensitive": false,
+      "wrong": [],
+      "note": "数学用語。"
+    },
+    {
+      "source": "大谷翔平",
+      "target": "Shohei Ohtani",
+      "direction": "ja-en",
+      "case_sensitive": false,
+      "wrong": [
+        "Ohtani Shohei",
+        "Shotani Ohtani"
+      ],
+      "note": "人名は原語表記。"
+    },
+    {
+      "source": "Shohei Ohtani",
+      "target": "大谷翔平",
+      "direction": "en-ja",
+      "case_sensitive": false,
+      "wrong": [],
+      "note": "人名。"
+    },
+    {
+      "source": "GIGAスクール構想",
+      "target": "GIGA School Program",
+      "direction": "ja-en",
+      "case_sensitive": false,
+      "wrong": [
+        "GIGA school concept"
+      ],
+      "note": "日本の教育 ICT 政策の固有名。"
+    },
+    {
+      "source": "リベラルアーツ",
+      "target": "liberal arts",
+      "direction": "ja-en",
+      "case_sensitive": false,
+      "wrong": [
+        "liberal art"
+      ],
+      "note": "教養教育。"
+    }
+  ]
+}

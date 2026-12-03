@@ -1,0 +1,47 @@
+# ===== 配布パッケージ / 大容量アーカイブ =====
+*.zip
+*.zip.sha256.txt
+*.exe
+*.pkg
+*.msi
+TOSHI-Words_v3.4_完全パッケージ/
+TW_v3.*_オフライン版/
+TW_v3.*_軽量版/
+TW_v3.*_完全パッケージ/
+TW_デモ/
+.tw_workspace/
+
+# ===== ビルド生成物 =====
+**/build/
+**/dist/
+**/__pycache__/
+**/*.pyc
+*.spec.bak
+**/*.egg-info/
+
+# ===== 同梱モデル・キャッシュ・ログ =====
+**/models/
+**/cache/
+**/logs/
+**/venv/
+.venv/
+
+# ===== 動画素材（大容量） =====
+视频制作/*.mp4
+视频制作/deck/*.mp4
+视频制作/live/
+视频制作/states/
+视频制作/build/
+视频制作/__pycache__/
+
+# ===== エージェント作業ディレクトリ =====
+.pi/
+
+# ===== OS / エディタ =====
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+
+# ===== 動画デッキ中間生成物 =====
+视频制作/deck/
