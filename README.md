@@ -30,13 +30,17 @@
 
 ### 1. 配布版（Python 不要）
 
-[Releases](https://github.com/zginjpn/TW-bilingual-reader/releases) から配布パッケージをダウンロードして展開し、`TW.exe` をダブルクリックします。
+[Releases](https://github.com/zginjpn/TW-bilingual-reader/releases/latest) から ZIP をダウンロードして展開し、`TW.exe` をダブルクリックします。
 
-| パッケージ | 内容 | サイズ |
+| ファイル | 内容 | サイズ |
 | --- | --- | --- |
-| `TW_v3.7_軽量版` | アプリ本体のみ（Google 翻訳を使用。ネット接続が必要） | 約 85 MB |
-| `TW_v3.7_オフライン版` | 上記 + オフライン M2M100 モデル同梱（ネット不要） | 約 550 MB |
-| `TW_デモ` | 動作確認用デモ（サンプル電子書籍・出力例つき） | 約 90 MB |
+| [`TW_v3.7_light.zip`](https://github.com/zginjpn/TW-bilingual-reader/releases/download/v3.7/TW_v3.7_light.zip) | **軽量版**：アプリ本体のみ（Google 翻訳を使用。ネット接続が必要） | 81 MB |
+| [`TW_v3.7_offline.zip`](https://github.com/zginjpn/TW-bilingual-reader/releases/download/v3.7/TW_v3.7_offline.zip) | **オフライン版**：上記 + オフライン M2M100 モデル同梱（ネット不要） | 521 MB |
+| [`TW_demo.zip`](https://github.com/zginjpn/TW-bilingual-reader/releases/download/v3.7/TW_demo.zip) | 動作確認用デモ（サンプル EPUB・出力例・画面キャプチャ） | 87 MB |
+| [`m2m100-418m-int8.zip`](https://github.com/zginjpn/TW-bilingual-reader/releases/download/v3.7/m2m100-418m-int8.zip) | オフライン翻訳モデルのみ（ソースから実行する人向け） | 477 MB |
+| [`TW_intro_slides_ja_1080p.mp4`](https://github.com/zginjpn/TW-bilingual-reader/releases/download/v3.7/TW_intro_slides_ja_1080p.mp4) | 紹介動画（2 分 / 1080p） | 77 MB |
+
+過去のバージョンは [v3.6](https://github.com/zginjpn/TW-bilingual-reader/releases/tag/v3.6) / [v3.5](https://github.com/zginjpn/TW-bilingual-reader/releases/tag/v3.5) から取得できます。
 
 ### 2. ソースから実行
 
@@ -48,8 +52,8 @@ venv\Scripts\pip install -r requirements.txt
 venv\Scripts\python main.py
 ```
 
-> オフライン翻訳を使う場合は `models/m2m100-418m-int8/`（約 470 MB）を Releases から取得して配置してください。
-> リポジトリには容量の都合でモデル本体・ビルド生成物・exe は含めていません。
+> オフライン翻訳を使う場合は [`m2m100-418m-int8.zip`](https://github.com/zginjpn/TW-bilingual-reader/releases/download/v3.7/m2m100-418m-int8.zip)（477 MB）をダウンロードし、`jp-translator/models/` に展開してください。
+> リポジトリには容量の都合でモデル本体・ビルド生成物・exe は含めていません（配布版はすべて Releases にあります）。
 
 ---
 
