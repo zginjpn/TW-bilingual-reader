@@ -30,7 +30,7 @@
 
 ### 1. 配布版（Python 不要）
 
-[Releases](../../releases) から配布パッケージをダウンロードして展開し、`TW.exe` をダブルクリックします。
+[Releases](https://github.com/zginjpn/TW-bilingual-reader/releases) から配布パッケージをダウンロードして展開し、`TW.exe` をダブルクリックします。
 
 | パッケージ | 内容 | サイズ |
 | --- | --- | --- |
@@ -41,8 +41,8 @@
 ### 2. ソースから実行
 
 ```bash
-git clone <this repo>
-cd jp-translator
+git clone https://github.com/zginjpn/TW-bilingual-reader.git
+cd TW-bilingual-reader/jp-translator
 python -m venv venv
 venv\Scripts\pip install -r requirements.txt
 venv\Scripts\python main.py
